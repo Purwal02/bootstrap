@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Converter</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body {
+    background: linear-gradient(to right, #4facfe, #00f2fe);
+}
+.drop-zone {
+    border: 2px dashed #0d6efd;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container mt-5">
+<div class="card p-4 shadow text-center">
+
+<h3>File Converter</h3>
+
+<input type="file" id="fileInput" class="form-control my-3">
+
+<select id="conversionType" class="form-select mb-3">
+    <option value="pdf-docx">PDF → Word</option>
+    <option value="jpg-pdf">Image → PDF</option>
+</select>
+
+<div class="progress mb-3">
+    <div class="progress-bar" id="progressBar" style="width:0%">0%</div>
+</div>
+
+<div id="loader" style="display:none;">
+    <div class="spinner-border text-primary"></div>
+    <p>Processing...</p>
+</div>
+
+<button class="btn btn-primary w-100" id="startBtn">Convert</button>
+
+</div>
+</div>
+
+<script>
+const fileInput = document.getElementById("fileInput");
+const progressBar = document.getElementById("progressBar");
+const startBtn = document.getElementById("startBtn");
+
+let file;
+
+fileInput.addEventListener("change", () => {
+    file = fileInput.files[0];
+});
+
+startBtn.addEventListener("click", async () => {
+
+    if (!file) {
+        alert("Select a file first!");
+        return;
+    }
+
+    const type = document.getElementById("conversionType").value;
+
+    let inputFormat = "";
+    let outputFormat = "";
+
+    if (type === "pdf-docx") {
+        inputFormat = "pdf";
+        outputFormat = "docx";
+    } else {
+        inputFormat = "jpg";
+        outputFormat = "pdf";
+    }
+
+    // 🔑 PUT YOUR API KEY HERE
+    const API_KEY = "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiMzcxZTI2NDViOWRmNTJjNzA4Y2UxZTU4OTI0NDg4YWY0NjZjYzkxNzkyOWJlY2U3OWNjMTEwZWViMjA3Nzg4MjI0Njk3ODQyZjMyOTUwYTkiLCJpYXQiOjE3Nzc2NDE0NDAuNzUxNTU0LCJuYmYiOjE3Nzc2NDE0NDAuNzUxNTU2LCJleHAiOjQ5MzMzMTUwNDAuNzQ2OTk1LCJzdWIiOiI3NTM2NDM1OCIsInNjb3BlcyI6WyJ0YXNrLnJlYWQiLCJ0YXNrLndyaXRlIl19.fjlAa4Ny3f9qQ82F_IgWBEILB3tpxYYxufwMBJ4V_MKs1ziJroOb6AUuckjea_ZtM9NXMbP0Pf5bBcObk4HLuRSHyBntnfs8o2ynjdtZQWHsQgKh95k7V2zpstCM-xG1bG1_T_aTIauRK-7LDBkuKfwsPshJSc3xjPIZHeiqlc6rhizL8QOTjUOt_uU7iuzCv3pokXzbrNf1Vjj-i9NZlXpRpXh3bf1yZ337CjUyMLWsRrHpuc1y6TSMHrCI7tXtQNEeYHZkst7jYHBe9n2pd7A11WN49pSr0rWBUAhIc6F0I8qDPYkALzOG4hd2KJDGMnptCR4YEqVLviavFT5jGM-8hEgDb5fAxYcEfwhaXMlLnj17fEMAdgp3SPtGsWd62X4WCSU07oAnBfrM25PmjQd3ZgNTX_ROoM85dYw07pH7MQB4mk2jVcCfklOUa0eyqd8Qi8-TehDgOOmy0V7QeLePgXtzl2BSmlyjPrvD7eiRvHa1zX9F96C2o2geRClNdcxuPjMBEs39TTkrv7x80-LWiEx75n8uiwwjUqEP8A8R7mb6O1wEAeWGc4HeRdrzCQjf2V1lleB-g6d6XliRSL00wNO8R_4fD0H3vj4BfmU4p9nTaB4ghA5HYk_xrCdDpmvKmK3JjzE9jpVIaegLsF7btFP86L00LmavFbJgUoQ";
+
+    document.getElementById("loader").style.display = "block";
+
+    // Create job
+    const jobResponse = await fetch("https://api.cloudconvert.com/v2/jobs", {
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer " + API_KEY,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            tasks: {
+                "upload-file": { operation: "import/upload" },
+                "convert-file": {
+                    operation: "convert",
+                    input: "upload-file",
+                    input_format: inputFormat,
+                    output_format: outputFormat
+                },
+                "export-file": {
+                    operation: "export/url",
+                    input: "convert-file"
+                }
+            }
+        })
+    });
+
+    const jobData = await jobResponse.json();
+
+    const uploadTask = jobData.data.tasks.find(t => t.name === "upload-file");
+
+    const formData = new FormData();
+    Object.entries(uploadTask.result.form.parameters).forEach(([key, value]) => {
+        formData.append(key, value);
+    });
+
+    formData.append("file", file);
+
+    await fetch(uploadTask.result.form.url, {
+        method: "POST",
+        body: formData
+    });
+
+    progressBar.style.width = "60%";
+    progressBar.textContent = "Converting...";
+
+    let exportUrl = "";
+
+    while (!exportUrl) {
+        const res = await fetch(`https://api.cloudconvert.com/v2/jobs/${jobData.data.id}`, {
+            headers: {
+                "Authorization": "Bearer " + API_KEY
+            }
+        });
+
+        const updatedJob = await res.json();
+        const exportTask = updatedJob.data.tasks.find(t => t.name === "export-file");
+
+        if (exportTask.status === "finished") {
+            exportUrl = exportTask.result.files[0].url;
+        }
+
+        await new Promise(r => setTimeout(r, 2000));
+    }
+
+    document.getElementById("loader").style.display = "none";
+
+    progressBar.style.width = "100%";
+    progressBar.textContent = "Done!";
+
+    // Download button
+    const btn = document.createElement("a");
+    btn.href = exportUrl;
+    btn.className = "btn btn-success mt-3";
+    btn.textContent = "Download File";
+    btn.download = "converted." + outputFormat;
+
+    document.querySelector(".card").appendChild(btn);
+});
+</script>
+
+</body>
+</html>
