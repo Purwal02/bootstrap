@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File Upload Utility Interface</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: black;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+        }
+
+        h2 {
+            color: #00bfff;
+        }
+
+        p {
+            color: #cccccc;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: 1px solid #444;
+        }
+
+        div {
+            border: 2px dashed #00bfff;
+            padding: 30px;
+            text-align: center;
+            background-color: #1a1a1a;
+        }
+
+        input[type="file"] {
+            margin-top: 10px;
+            color: white;
+        }
+
+        ul {
+            background-color: #1a1a1a;
+            padding: 15px;
+            border: 1px solid #444;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        progress {
+            width: 100%;
+            height: 25px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background-color: #00bfff;
+            color: black;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #009acd;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>File Upload Utility Interface</h1>
+
+    <p>Create a clean interface for a file converter tool.</p>
+
+    <hr>
+
+    <h2>Drag and Drop Zone</h2>
+
+    <div>
+        <p>Drag & Drop Files Here</p>
+        <p>OR</p>
+
+        <input type="file">
+    </div>
+
+    <hr>
+
+    <h2>Uploaded Files</h2>
+
+    <ul>
+        <li>document.pdf</li>
+        <li>image.png</li>
+        <li>project.zip</li>
+    </ul>
+
+    <hr>
+
+    <h2>Conversion Progress</h2>
+
+    <progress value="70" max="100"></progress>
+
+    <p>70% Completed</p>
+
+    <button>Start Conversion</button>
+
+</body>
+</html>
